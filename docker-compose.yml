@@ -1,0 +1,62 @@
+version: '3.8'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chat-task-server
+    ports:
+      - "8000:8000"
+      - "8080:8080"
+      - "5173:5173"
+    volumes:
+      - .:/var/www
+    environment:
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=technical_task
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - REDIS_HOST=redis
+      - QUEUE_CONNECTION=redis
+      - BROADCAST_CONNECTION=reverb
+      - REVERB_SERVER_HOST=0.0.0.0
+      - REVERB_SERVER_PORT=8080
+      - REVERB_HOST=localhost
+      - REVERB_PORT=8080
+      - REVERB_SCHEME=http
+    depends_on:
+      - db
+      - redis
+    networks:
+      - chat-network
+
+  db:
+    image: mysql:8.0
+    container_name: chat-task-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: technical_task
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - chat-network
+
+  redis:
+    image: redis:alpine
+    container_name: chat-task-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - chat-network
+
+networks:
+  chat-network:
+    driver: bridge
+
+volumes:
+  db_data:
